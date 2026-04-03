@@ -1,31 +1,28 @@
 /*!
  * Copyright (c) 2019-2026 TUXEDO Computers GmbH <tux@tuxedocomputers.com>
  *
- * This file is part of TUXEDO Control Center.
+ * This file is part of Capy Control Center.
  *
- * TUXEDO Control Center is free software: you can redistribute it and/or modify
+ * Capy Control Center is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * TUXEDO Control Center is distributed in the hope that it will be useful,
+ * Capy Control Center is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
+ * along with Capy Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import { SysFsPropertyInteger } from '../../common/classes/SysFsProperties';
 import { execCommandSync } from '../../common/classes/Utils';
 import { DaemonListener } from './DaemonListener';
 import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class NVIDIAPowerCTRLListener extends DaemonListener {
-    private ctgpOffsetPath: string = '/sys/devices/platform/tuxedo_nvidia_power_ctrl/ctgp_offset';
-    private ctgpOffsetSysfsProp: SysFsPropertyInteger = new SysFsPropertyInteger(this.ctgpOffsetPath);
-    private ctgpAvailable: boolean = this.ctgpOffsetSysfsProp.isAvailable() && this.checkNvidiaSmiInstalled();
+    private nvidiaSmiAvailable: boolean = this.checkNvidiaSmiInstalled();
 
     constructor(tccd: CapyControlCenterDaemon) {
         super(tccd);
@@ -33,33 +30,16 @@ export class NVIDIAPowerCTRLListener extends DaemonListener {
         this.init();
     }
 
-    public onActiveProfileChanged(): void {
-        if (!this.ctgpAvailable) {
-            return;
-        }
-
-        this.applyActiveProfile();
-    }
+    public onActiveProfileChanged(): void {}
 
     private init(): void {
-        if (!this.ctgpAvailable) {
+        if (!this.nvidiaSmiAvailable) {
+            console.log('NVIDIAPowerCTRLListener: nvidia-smi not available, skipping');
+            this.tccd.dbusData.nvidiaPowerCTRLAvailable = false;
+            this.tccd.dbusData.nvidiaPowerCTRLDefaultPowerLimit = -1;
+            this.tccd.dbusData.nvidiaPowerCTRLMaxPowerLimit = -1;
             return;
         }
-
-        this.ctgpOffsetSysfsProp.setFSWatchListener(
-            function (event: 'rename' | 'change', _filename: string): void {
-                const ctgpOffset: number =
-                    this.tccd.activeProfile.nvidiaPowerCTRLProfile !== undefined &&
-                    this.tccd.activeProfile.nvidiaPowerCTRLProfile.cTGPOffset !== undefined
-                        ? this.tccd.activeProfile.nvidiaPowerCTRLProfile.cTGPOffset
-                        : 0;
-                if (event === 'change' && this.ctgpOffsetSysfsProp.readValueNT() !== ctgpOffset) {
-                    this.ctgpOffsetSysfsProp.writeValue(ctgpOffset);
-                }
-            }.bind(this),
-        );
-
-        this.applyActiveProfile();
 
         try {
             const defaultPowerLimit: number = this.getDefaultPowerLimit();
@@ -123,14 +103,5 @@ export class NVIDIAPowerCTRLListener extends DaemonListener {
             console.error(`NVIDIAPowerCTRLListener: checkNvidiaSmiInstalled failed => ${err}`);
             return false;
         }
-    }
-
-    private applyActiveProfile(): void {
-        const ctgpOffset: number =
-            this.tccd?.activeProfile?.nvidiaPowerCTRLProfile !== undefined &&
-            this.tccd?.activeProfile?.nvidiaPowerCTRLProfile?.cTGPOffset !== undefined
-                ? this.tccd.activeProfile.nvidiaPowerCTRLProfile.cTGPOffset
-                : 0;
-        this.ctgpOffsetSysfsProp.writeValue(ctgpOffset);
     }
 }

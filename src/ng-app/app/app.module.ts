@@ -60,7 +60,6 @@ import { ColorPickerModule } from 'ngx-color-picker';
 import { MarkdownModule } from 'ngx-markdown';
 import { AppComponent } from './app.component';
 import { AppRoutingModule } from './app-routing.module';
-import { AquarisControlComponent } from './aquaris-control/aquaris-control.component';
 import { ChangeCryptPasswordComponent } from './change-crypt-password/change-crypt-password.component';
 import { ChargingSettingsComponent } from './charging-settings/charging-settings.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
@@ -111,7 +110,6 @@ declare const require;
         FanChartComponent,
         TgpChartComponent,
         MainGuiComponent,
-        AquarisControlComponent,
         DialogInputTextComponent,
         DialogConfirmComponent,
         DialogChoiceComponent,

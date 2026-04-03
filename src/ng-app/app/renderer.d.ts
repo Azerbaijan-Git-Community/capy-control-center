@@ -25,7 +25,6 @@ import type { ITccFanProfile } from '../../common/models/TccFanTable';
 import type { ITccProfile } from '../../common/models/TccProfile';
 import type { ITccSettings } from '../../common/models/TccSettings';
 import type { WebcamConstraints } from '../../common/models/TccWebcamSettings';
-import type { IAquarisClientAPI } from '../../e-app/preloadAPIs/AquarisClientAPI';
 import type { IDbusClientAPI } from '../../e-app/preloadAPIs/DbusClientAPI';
 import type { BrightnessModeString } from '../e-app/backendAPIs/brightnessAPI';
 import type { ITomteClientAPI } from '../e-app/preloadAPIs/tomteClientAPI';
@@ -133,7 +132,6 @@ interface PGMS {
 declare global {
     interface Window {
         ipc: IPC;
-        aquarisAPI: IAquarisClientAPI;
         dbusAPI: IDbusClientAPI;
         tomteAPI: ITomteClientAPI;
         webcamAPI: IWebcamClientAPI;

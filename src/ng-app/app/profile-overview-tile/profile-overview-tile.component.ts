@@ -25,7 +25,7 @@ import { Subscription } from 'rxjs';
 import type { IGeneralCPUInfo } from '../../../common/models/ICpuInfos';
 import { type ITccProfile, profileImageMap } from '../../../common/models/TccProfile';
 import type { ITccSettings } from '../../../common/models/TccSettings';
-import type { TDPInfo } from '../../../native-lib/TuxedoIOAPI';
+import type { TDPInfo } from '../../../common/models/TccTDPInfo';
 // biome-ignore lint: injection token
 import { CompatibilityService } from '../compatibility.service';
 // biome-ignore lint: injection token

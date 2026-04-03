@@ -18,12 +18,10 @@
  */
 
 import { ipcMain } from 'electron';
-import { aquarisAPIHandle } from '../common/models/IAquarisAPI';
 import { dbusAPIHandle } from '../common/models/IDbusAPI';
 import { tomteAPIHandle } from '../common/models/ITomteAPI';
 import { webcamAPIHandle } from '../common/models/IWebcamAPI';
 import { registerAPI } from './backendAPIs/apiManagement';
-import { aquarisHandlers } from './backendAPIs/aquarisAPI';
 import { dbusHandlers } from './backendAPIs/dbusAPI';
 import { tomteHandlers } from './backendAPIs/tomteAPI';
 import { webcamHandlers } from './backendAPIs/webcamAPI';
@@ -33,7 +31,6 @@ require('./backendAPIs/browserWindowsAPI');
 require('./backendAPIs/ipcBackendAPI');
 require('./backendAPIs/webcamAPI');
 
-registerAPI(ipcMain, aquarisAPIHandle, aquarisHandlers);
 registerAPI(ipcMain, dbusAPIHandle, dbusHandlers);
 registerAPI(ipcMain, tomteAPIHandle, tomteHandlers);
 registerAPI(ipcMain, webcamAPIHandle, webcamHandlers);

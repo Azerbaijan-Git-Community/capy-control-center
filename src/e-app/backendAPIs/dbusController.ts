@@ -22,7 +22,7 @@ import * as dbus from 'dbus-next';
 import { app } from 'electron';
 // todo: ChargeType is not used as a type here and thus can not have the type keyword, needs to be fixed
 import { ChargeType } from '../../common/classes/PowerSupplyController';
-import type { TDPInfo } from '../../native-lib/TuxedoIOAPI';
+import type { TDPInfo } from '../../common/models/TccTDPInfo';
 
 export class TccDBusController {
     private busName: string = 'com.tuxedocomputers.tccd';

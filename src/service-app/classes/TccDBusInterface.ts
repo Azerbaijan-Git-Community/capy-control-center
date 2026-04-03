@@ -19,7 +19,6 @@
 
 import * as dbus from 'dbus-next';
 import { BehaviorSubject } from 'rxjs';
-import { FnLockController } from '../../common/classes/FnLockController';
 import type { ChargeType } from '../../common/classes/PowerSupplyController';
 import type { ChargingWorker } from './ChargingWorker';
 
@@ -76,7 +75,6 @@ export class TccDBusOptions {
 
 export class TccDBusInterface extends dbus.interface.Interface {
     private interfaceOptions: TccDBusOptions;
-    private fnLock: FnLockController = new FnLockController();
     private dataCollectionTimeout: NodeJS.Timeout | null = null;
 
     constructor(
@@ -370,17 +368,17 @@ export class TccDBusInterface extends dbus.interface.Interface {
 
     // biome-ignore lint: function is never read because of dbus
     private GetFnLockSupported(): boolean {
-        return this.fnLock.getFnLockSupported();
+        return false;
     }
 
     // biome-ignore lint: function is never read because of dbus
     private GetFnLockStatus(): boolean {
-        return this.fnLock.getFnLockStatus();
+        return false;
     }
 
     // biome-ignore lint: function is never read because of dbus
-    private SetFnLockStatus(status: boolean): void {
-        this.fnLock.setFnLockStatus(status);
+    private SetFnLockStatus(_status: boolean): void {
+        // No-op: FnLock not available without tuxedo_keyboard driver
     }
 
     // biome-ignore lint: function is never read because of dbus

@@ -20,7 +20,6 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, type Routes } from '@angular/router';
 import { AptInstalledResolver } from './apt.resolver';
-import { AquarisControlComponent } from './aquaris-control/aquaris-control.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
 import {
     AmdGpuCountResolver,
@@ -113,7 +112,6 @@ const routes: Routes = [
                 },
                 component: GlobalSettingsComponent,
             },
-            { path: 'aquaris-control', component: AquarisControlComponent },
             {
                 path: 'tomte-gui',
                 component: TomteGuiComponent,
@@ -125,7 +123,6 @@ const routes: Routes = [
         ],
     },
     { path: 'webcam-preview', component: WebcamPreviewComponent },
-    { path: 'aquaris-control', component: AquarisControlComponent },
     {
         path: 'prime-dialog',
         component: PrimeDialogComponent,

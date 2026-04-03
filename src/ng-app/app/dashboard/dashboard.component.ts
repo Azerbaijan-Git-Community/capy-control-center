@@ -27,7 +27,7 @@ import type { IDBusFanData } from '../../../common/models/IFanData';
 import type { IdGpuInfo, IiGpuInfo } from '../../../common/models/TccGpuValues';
 import type { ICpuPower } from '../../../common/models/TccPowerSettings';
 import type { ITccProfile } from '../../../common/models/TccProfile';
-import type { TDPInfo } from '../../../native-lib/TuxedoIOAPI';
+import type { TDPInfo } from '../../../common/models/TccTDPInfo';
 // biome-ignore lint: injection token
 import { CompatibilityService } from '../compatibility.service';
 // biome-ignore lint: injection token

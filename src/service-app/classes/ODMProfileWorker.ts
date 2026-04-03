@@ -20,7 +20,6 @@
 import { SysFsPropertyString, SysFsPropertyStringList } from '../../common/classes/SysFsProperties';
 import { TUXEDODevice } from '../../common/models/DefaultProfiles';
 import type { ITccODMProfile } from '../../common/models/TccProfile';
-import { TuxedoIOAPI as ioAPI, type ObjWrapper } from '../../native-lib/TuxedoIOAPI';
 import { DaemonWorker } from './DaemonWorker';
 import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
 
@@ -60,8 +59,7 @@ export class ODMProfileWorker extends DaemonWorker {
             console.log('ODMProfileWorker: Platform profile available');
             this.ODM(ODMProfileWorker.platformProfile, ODMProfileWorker.platformProfileChoices);
         } else {
-            console.log('ODMProfileWorker: Using tuxedo-io');
-            this.fallbackODM();
+            console.log('ODMProfileWorker: No platform profile interface available');
         }
     }
 
@@ -77,36 +75,6 @@ export class ODMProfileWorker extends DaemonWorker {
         if (availableProfiles.includes(chosenODMProfileName)) {
             platformProfile.writeValue(chosenODMProfileName);
         }
-    }
-
-    private fallbackODM(): void {
-        const availableProfiles: ObjWrapper<string[]> = { value: [] };
-        const odmProfilesAvailable: boolean = ioAPI.getAvailableODMPerformanceProfiles(availableProfiles);
-        if (odmProfilesAvailable) {
-            let chosenODMProfileName: string = this.getODMProfileName();
-
-            // If saved profile name does not match available ones
-            // attempt to get the default profile name
-            if (!availableProfiles.value.includes(chosenODMProfileName)) {
-                const defaultProfileName: ObjWrapper<string> = { value: '' };
-                ioAPI.getDefaultODMPerformanceProfile(defaultProfileName);
-                chosenODMProfileName = defaultProfileName.value;
-            }
-
-            // Make sure a valid one could be found before proceeding, otherwise abort
-            if (availableProfiles.value.includes(chosenODMProfileName)) {
-                this.tccd.logLine(`ODMProfileWorker: Setting ODM profile '${chosenODMProfileName}'`);
-                if (!ioAPI.setODMPerformanceProfile(chosenODMProfileName)) {
-                    this.tccd.logLine('ODMProfileWorker: Failed to apply profile');
-                }
-            } else {
-                this.tccd.logLine(
-                    `ODMProfileWorker: Unexpected error, default profile name '${chosenODMProfileName}' not valid`,
-                );
-            }
-        }
-
-        this.tccd.dbusData.odmProfilesAvailable = availableProfiles.value;
     }
 
     private getODMProfileName(): string {
@@ -142,10 +110,6 @@ export class ODMProfileWorker extends DaemonWorker {
             if (availableProfiles !== undefined && availableProfiles?.length > 0) {
                 return availableProfiles[availableProfiles?.length - 1];
             }
-        } else {
-            const defaultODMProfileName: ObjWrapper<string> = { value: '' };
-            ioAPI.getDefaultODMPerformanceProfile(defaultODMProfileName);
-            return defaultODMProfileName.value;
         }
         return '';
     }
@@ -168,10 +132,6 @@ export class ODMProfileWorker extends DaemonWorker {
             if (availableProfiles !== undefined) {
                 return availableProfiles;
             }
-        } else {
-            const availableODMProfiles: ObjWrapper<string[]> = { value: [] };
-            ioAPI.getAvailableODMPerformanceProfiles(availableODMProfiles);
-            return availableODMProfiles.value;
         }
 
         return [];

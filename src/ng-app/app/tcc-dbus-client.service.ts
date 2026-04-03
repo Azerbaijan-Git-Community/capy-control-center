@@ -32,7 +32,7 @@ import type {
     KeyboardBacklightStateInterface,
 } from '../../common/models/TccSettings';
 import type { IDbusClientAPI } from '../../e-app/preloadAPIs/DbusClientAPI';
-import type { TDPInfo } from '../../native-lib/TuxedoIOAPI';
+import type { TDPInfo } from '../../common/models/TccTDPInfo';
 // biome-ignore lint: deb does build with type, but creates constructor dependency injection error
 import { UtilsService } from './utils.service';
 

@@ -20,12 +20,10 @@
 import type { TUXEDODevice } from '../../common/models/DefaultProfiles';
 import { FanData } from '../../common/models/IFanData';
 import type { ITccFanProfile, ITccFanTableEntry } from '../../common/models/TccFanTable';
-import { ModuleInfo, TuxedoIOAPI } from '../../native-lib/TuxedoIOAPI';
 import { DaemonWorker } from './DaemonWorker';
 import type { FanControlBaseClass } from './FanControlBaseClass';
 import type { FanControlLogic } from './FanControlLogic';
 import { FanControlPwm } from './FanControlPwm';
-import { FanControlTuxedoIO } from './FanControlTuxedoIO';
 import { FanControlTuxi } from './FanControlTuxi';
 import { getCurrentCustomProfile } from './FanControlUtils';
 import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
@@ -71,7 +69,6 @@ export class FanControlWorker extends DaemonWorker {
     };
     private tuxedoDevice: TUXEDODevice;
     private fanCheckCounter: number = 0;
-    private isUniwill: boolean = false;
 
     constructor(tccd: TuxedoControlCenterDaemon, tuxedoDevice: TUXEDODevice) {
         super(1000, 'FanControlWorker', tccd);
@@ -88,49 +85,22 @@ export class FanControlWorker extends DaemonWorker {
 
         if (!this.fanApi) {
             const fanControlClasses: {
-                class: FanControlTuxi | FanControlPwm | FanControlTuxedoIO;
+                class: FanControlTuxi | FanControlPwm;
                 name: string;
             }[] = [
                 { class: new FanControlTuxi(this.tccd, this.tuxedoDevice), name: 'tuxi' },
                 { class: new FanControlPwm(this.tccd), name: 'pwm' },
-                { class: new FanControlTuxedoIO(this.tccd), name: 'tuxedo-io' },
             ];
 
             for (const { class: fanClass, name } of fanControlClasses) {
                 this.fanApi = fanClass;
                 if (await this.initializeFanControl(this.fanApi, name)) {
-                    if (name === 'tuxedo-io') {
-                        this.setActiveInterface();
-                    }
                     return;
                 }
             }
 
             this.fanApi = null;
             console.log('FanControlWorker: onStart: Fan API not available');
-        }
-    }
-
-    private setActiveInterface() {
-        // todo: tuxedo-drivers currently has 2 issues
-        // - ec does set a different fan speed after one or more hours
-        // - fan speed does change after writing a value
-        // writing fan speed with tccd worker for all uniwill devices as a temporary solution, but
-        // increasing the usage of tuxedo-drivers can increase cpu usage
-
-        const modInfo = new ModuleInfo();
-
-        if (TuxedoIOAPI.wmiAvailable()) {
-            const status = TuxedoIOAPI.getModuleInfo(modInfo);
-
-            if (!status) {
-                console.error('FanControlWorker: setActiveInterface failed');
-                return;
-            }
-
-            this.isUniwill = modInfo.activeInterface === 'uniwill';
-        } else {
-            console.error('FanControlWorker: setActiveInterface: wmi not available');
         }
     }
 
@@ -317,10 +287,7 @@ export class FanControlWorker extends DaemonWorker {
         if (!fanLogic) return;
 
         if (this.tccd.settings.fanControlEnabled) {
-            if (
-                (this.isUniwill && calculatedSpeed > -1) ||
-                (this.previousTempValues.get(fanIndex) !== calculatedSpeed && calculatedSpeed > -1)
-            ) {
+            if (this.previousTempValues.get(fanIndex) !== calculatedSpeed && calculatedSpeed > -1) {
                 await this.fanApi.writeFanSpeed(fanIndex, calculatedSpeed);
                 this.previousTempValues.set(fanIndex, calculatedSpeed);
             }

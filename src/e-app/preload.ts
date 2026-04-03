@@ -26,7 +26,6 @@ import type { ITccProfile } from '../common/models/TccProfile';
 import type { ITccSettings } from '../common/models/TccSettings';
 import type { WebcamConstraints } from '../common/models/TccWebcamSettings';
 import type { BrightnessModeString } from './backendAPIs/brightnessAPI';
-import { AquarisClientAPI } from './preloadAPIs/AquarisClientAPI';
 import { DbusClientAPI } from './preloadAPIs/DbusClientAPI';
 import { TomteClientAPI } from './preloadAPIs/tomteClientAPI';
 import { WebcamClientAPI } from './preloadAPIs/webcamClientAPI';
@@ -209,8 +208,6 @@ contextBridge.exposeInMainWorld('pgms', {
     isCheckingInstallation: (): Promise<Map<string, boolean>> => ipcRenderer.invoke('pgms-is-checking-installation'),
 });
 
-// todo: rewrite all apis to work like the aquarisapi
-contextBridge.exposeInMainWorld('aquarisAPI', AquarisClientAPI);
 contextBridge.exposeInMainWorld('dbusAPI', DbusClientAPI);
 contextBridge.exposeInMainWorld('tomteAPI', TomteClientAPI);
 contextBridge.exposeInMainWorld('webcamAPI', WebcamClientAPI);

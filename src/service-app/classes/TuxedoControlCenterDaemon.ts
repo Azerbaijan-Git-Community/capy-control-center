@@ -30,7 +30,6 @@ import { customFanPreset, type ITccFanProfile } from '../../common/models/TccFan
 import { generateProfileId, type ITccProfile } from '../../common/models/TccProfile';
 import { type ITccSettings, ProfileStates } from '../../common/models/TccSettings';
 import type { WebcamPreset } from '../../common/models/TccWebcamSettings';
-import { ModuleInfo, type TDPInfo, TuxedoIOAPI } from '../../native-lib/TuxedoIOAPI';
 import { ChargingWorker } from './ChargingWorker';
 import { CpuPowerWorker } from './CpuPowerWorker';
 import { CpuWorker } from './CpuWorker';
@@ -39,16 +38,13 @@ import { DisplayBacklightWorker } from './DisplayBacklightWorker';
 import { DisplayRefreshRateWorker } from './DisplayRefreshRateWorker';
 import { FanControlWorker } from './FanControlWorker';
 import { GpuInfoWorker } from './GpuInfoWorker';
-import { KeyboardBacklightListener } from './KeyboardBacklightListener';
 import { NVIDIAPowerCTRLListener } from './NVIDIAPowerCTRLListener';
-import { ODMPowerLimitWorker } from './ODMPowerLimitWorker';
 import { ODMProfileWorker } from './ODMProfileWorker';
 import { PrimeWorker } from './PrimeWorker';
 import { SingleProcess } from './SingleProcess';
 import { StateSwitcherWorker } from './StateSwitcherWorker';
 import { TccDBusData } from './TccDBusInterface';
 import { TccDBusService } from './TccDBusService';
-import { WebcamWorker } from './WebcamWorker';
 import { YCbCr420WorkaroundWorker } from './YCbCr420WorkaroundWorker';
 
 const tccPackage: any = require('../../package.json');
@@ -69,7 +65,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     public activeProfile: ITccProfile;
 
     private workers: DaemonWorker[] = [];
-    private listeners: (KeyboardBacklightListener | NVIDIAPowerCTRLListener)[] = [];
+    private listeners: NVIDIAPowerCTRLListener[] = [];
 
     protected started: boolean = false;
 
@@ -115,7 +111,6 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         this.workers.push(this.stateWorker);
         this.workers.push(new DisplayBacklightWorker(this));
         this.workers.push(new CpuWorker(this));
-        this.workers.push(new WebcamWorker(this));
         this.workers.push(new FanControlWorker(this, this.identifyDevice()));
         this.workers.push(new YCbCr420WorkaroundWorker(this));
         this.workers.push(new GpuInfoWorker(this, new AvailabilityService()));
@@ -123,10 +118,8 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         this.workers.push(new PrimeWorker(this));
         this.workers.push(new TccDBusService(this, this.dbusData));
         this.workers.push(new ODMProfileWorker(this));
-        this.workers.push(new ODMPowerLimitWorker(this));
         this.workers.push(this.displayWorker); // todo: why not "new DisplayRefreshRateWorker(this)"?
 
-        this.listeners.push(new KeyboardBacklightListener(this));
         this.listeners.push(new NVIDIAPowerCTRLListener(this));
 
         await this.startWorkers();
@@ -209,11 +202,6 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
                 throw Error("Couldn't start daemon. It is probably already running");
             } else {
                 this.logLine(`Starting daemon v${tccPackage.version} (node: ${process.version} arch: ${os.arch()})`);
-                const modInfo = new ModuleInfo();
-                if (TuxedoIOAPI.wmiAvailable()) {
-                    TuxedoIOAPI.getModuleInfo(modInfo);
-                    this.logLine(`tuxedo-io ver ${modInfo.version} [ interface: ${modInfo.activeInterface} ]`);
-                }
             }
         } else if (process.argv.includes('--stop')) {
             // Signal running process to stop
@@ -267,9 +255,6 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     public loadConfigsAndProfiles(): void {
         const dev: TUXEDODevice = this.identifyDevice();
         this.dbusData.device = JSON.stringify(dev);
-        const aq: boolean = this.deviceHasAquaris();
-        this.dbusData.deviceHasAquaris = aq;
-        this.dbusData.isUnsupportedConfigurableTGPDevice = this.getIsUnsupportedConfigurableTGPDevice();
         this.readOrCreateConfigurationFiles(dev);
 
         // Fill exported profile lists (for GUI)
@@ -364,57 +349,8 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
     }
 
     private syncOutputPortsSetting(): boolean {
-        let missingSetting: boolean = false;
-
-        const outputPorts: string[][] = TuxedoIOAPI.getOutputPorts();
-        // Delete additional cards from settings
-        if (this.settings.ycbcr420Workaround?.length > outputPorts?.length) {
-            this.logLine(
-                `TuxedoControlCenterDaemon: Additional ycbcr420Workaround card in settings (${this.settings.ycbcr420Workaround?.length} > ${outputPorts?.length})`,
-            );
-            this.settings.ycbcr420Workaround = this.settings.ycbcr420Workaround.slice(0, outputPorts?.length);
-            missingSetting = true;
-        }
-        for (let card: number = 0; card < outputPorts?.length; card++) {
-            // Add card to settings if missing
-            if (this.settings.ycbcr420Workaround?.length <= card) {
-                this.logLine(`TuxedoControlCenterDaemon: Missing ycbcr420Workaround card "${card}" in settings`);
-                this.settings.ycbcr420Workaround[card] = {};
-                missingSetting = true;
-            }
-            // Delete additional ports from settings
-            if (this.settings.ycbcr420Workaround[card] !== undefined) {
-                for (const settingsPort in this.settings.ycbcr420Workaround[card]) {
-                    let stillAvailable: boolean = false;
-                    for (const port of outputPorts[card]) {
-                        if (settingsPort === port) {
-                            stillAvailable = true;
-                        }
-                    }
-                    if (!stillAvailable) {
-                        this.logLine(
-                            `TuxedoControlCenterDaemon: Additional ycbcr420Workaround port "${settingsPort}" with card "${card}" in settings`,
-                        );
-                        delete this.settings.ycbcr420Workaround[card][settingsPort];
-                        missingSetting = true;
-                    }
-                }
-            }
-            // Add port to settings if missing
-            if (outputPorts[card] !== undefined) {
-                for (const port of outputPorts[card]) {
-                    if (this.settings.ycbcr420Workaround[card][port] === undefined) {
-                        this.logLine(
-                            `TuxedoControlCenterDaemon: Missing ycbcr420Workaround port "${port}" with card "${card}" in settings`,
-                        );
-                        this.settings.ycbcr420Workaround[card][port] = false;
-                        missingSetting = true;
-                    }
-                }
-            }
-        }
-
-        return missingSetting;
+        // TODO: re-implement using standard DRM sysfs enumeration
+        return false;
     }
 
     private readOrCreateConfigurationFiles(device: TUXEDODevice): void {
@@ -526,64 +462,9 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         });
     }
 
-    private getIsUnsupportedConfigurableTGPDevice(): boolean {
-        // Configurable TGP (cTGP) settings are not available for the IBP series
-        // nvidia-smi tells otherwise, but they don't offically support it and using it results in undefined behaviour
-        const dmi = new DMIController('/sys/class/dmi/id');
-        const deviceName: string = dmi.productSKU.readValueNT();
-
-        const unsupportedDevices: string[] = [
-            'IBP14I06',
-            'IBP1XI07MK1',
-            'IBP1XI07MK2',
-            'IBP1XI08MK1',
-            'IBP14I08MK2',
-            'IBP16I08MK2',
-            'IBP14A09MK1 / IBP15A09MK1',
-        ]; // todo: check devices
-
-        return unsupportedDevices.includes(deviceName);
-    }
-
-    private deviceHasAquaris(): boolean {
-        const dmi = new DMIController('/sys/class/dmi/id');
-        const deviceName: string = dmi.productSKU.readValueNT();
-        const boardVendor: string = dmi.boardVendor.readValueNT();
-        const chassisVendor: string = dmi.chassisVendor.readValueNT();
-        const sysVendor: string = dmi.sysVendor.readValueNT();
-        let showAquarisMenu: boolean;
-
-        const isTuxedo: boolean =
-            boardVendor?.toLowerCase().includes('tuxedo') ||
-            chassisVendor?.toLowerCase().includes('tuxedo') ||
-            sysVendor?.toLowerCase().includes('tuxedo');
-
-        if (isTuxedo) {
-            if (
-                deviceName !== undefined &&
-                (deviceName === 'STELLARIS1XI04' ||
-                    deviceName === 'STEPOL1XA04' ||
-                    deviceName === 'STELLARIS1XI05' ||
-                    deviceName === 'STELLARIS16I06' ||
-                    deviceName === 'STELLARIS17I06' ||
-                    deviceName === 'STELLARIS16A07' ||
-                    deviceName === 'STELLARIS16I07')
-            ) {
-                showAquarisMenu = true;
-            } else {
-                showAquarisMenu = false;
-            }
-        } else {
-            showAquarisMenu = true;
-        }
-        return showAquarisMenu;
-    }
-
     public identifyDevice(): TUXEDODevice {
         const dmi = new DMIController('/sys/class/dmi/id');
         const productSKU: string = dmi.productSKU.readValueNT();
-        const modInfo = new ModuleInfo();
-        TuxedoIOAPI.getModuleInfo(modInfo);
 
         const dmiSKUDeviceMap = new Map<string, TUXEDODevice>();
         dmiSKUDeviceMap.set('IBS1706', TUXEDODevice.IBP17G6);
@@ -631,17 +512,6 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             return skuMatch;
         }
 
-        const uwidDeviceMap = new Map<number, TUXEDODevice>();
-        uwidDeviceMap.set(0x13, TUXEDODevice.IBP14G6_TUX);
-        uwidDeviceMap.set(0x12, TUXEDODevice.IBP14G6_TRX);
-        uwidDeviceMap.set(0x14, TUXEDODevice.IBP14G6_TQF);
-        uwidDeviceMap.set(0x17, TUXEDODevice.IBP14G7_AQF_ARX);
-
-        const uwidMatch: TUXEDODevice = uwidDeviceMap.get(Number.parseInt(modInfo.model, 10));
-        if (uwidMatch !== undefined) {
-            return uwidMatch;
-        }
-
         return TUXEDODevice.UNKNOWN;
     }
 
@@ -669,7 +539,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             this.activeProfile = this.getDefaultProfile();
             result = false;
         }
-        this.listeners.forEach((listener: KeyboardBacklightListener | NVIDIAPowerCTRLListener): void => {
+        this.listeners.forEach((listener: NVIDIAPowerCTRLListener): void => {
             listener.onActiveProfileChanged();
         });
         return result;
@@ -682,7 +552,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             this.activeProfile = this.getDefaultProfile();
             result = false;
         }
-        this.listeners.forEach((listener: KeyboardBacklightListener | NVIDIAPowerCTRLListener): void => {
+        this.listeners.forEach((listener: NVIDIAPowerCTRLListener): void => {
             listener.onActiveProfileChanged();
         });
         return result;
@@ -881,17 +751,8 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             profile.odmProfile.name = defaultODMProfileName;
         }
 
-        const tdpInfo: TDPInfo[] = [];
-        TuxedoIOAPI.getTDPInfo(tdpInfo);
         if (profile.odmPowerLimits === undefined || profile.odmPowerLimits.tdpValues === undefined) {
             profile.odmPowerLimits = { tdpValues: [] };
-        }
-
-        const nrMissingValues: number = tdpInfo?.length - profile.odmPowerLimits.tdpValues?.length;
-        if (nrMissingValues > 0) {
-            profile.odmPowerLimits.tdpValues = profile.odmPowerLimits.tdpValues.concat(
-                tdpInfo.slice(-nrMissingValues).map((e: TDPInfo): number => e.max),
-            );
         }
 
         if (profile.nvidiaPowerCTRLProfile === undefined) {

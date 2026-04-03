@@ -19,11 +19,9 @@
 
 import * as path from 'node:path';
 import { app, BrowserWindow, globalShortcut, ipcMain, screen } from 'electron';
-import { aquarisAPIHandle } from '../../common/models/IAquarisAPI';
 import { dbusAPIHandle } from '../../common/models/IDbusAPI';
 import type { WebcamConstraints } from '../../common/models/TccWebcamSettings';
 import { unregisterAPI } from './apiManagement';
-import { aquarisCleanUp } from './aquarisAPI';
 import { displayBrightnessGnomeCleanup } from './brightnessAPI';
 import { tccDBus } from './dbusAPI';
 import { tray, userConfig } from './initMain';
@@ -49,8 +47,6 @@ app.on('will-quit', async (event: Event): Promise<void> => {
         // Actually quit
         globalShortcut.unregisterAll();
         displayBrightnessGnomeCleanup();
-        await aquarisCleanUp();
-        unregisterAPI(ipcMain, aquarisAPIHandle);
         if (tccDBus !== undefined) {
             tccDBus.disconnect();
             unregisterAPI(ipcMain, dbusAPIHandle);

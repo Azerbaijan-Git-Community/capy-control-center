@@ -1,5 +1,5 @@
 {
-    "name": "tuxedo-control-center",
+    "name": "capy-control-center",
     "version": "3.0.1",
     "main": "./e-app/e-app/main.js",
     "bin": "./service-app/esbuild.js",

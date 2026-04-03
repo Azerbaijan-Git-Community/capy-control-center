@@ -23,7 +23,7 @@ import { XDisplayRefreshRateController } from '../../common/classes/XDisplayRefr
 import type { IDisplayFreqRes, IDisplayMode } from '../../common/models/DisplayFreqRes';
 import type { ITccProfile } from '../../common/models/TccProfile';
 import { DaemonWorker } from './DaemonWorker';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class DisplayRefreshRateWorker extends DaemonWorker {
     private controller: XDisplayRefreshRateController;
@@ -33,7 +33,7 @@ export class DisplayRefreshRateWorker extends DaemonWorker {
     private wAvailable: boolean = undefined;
     private disallowedUserNames: string[] = ['sddm', 'gdm', 'gdm-gree', 'root'];
 
-    constructor(tccd: TuxedoControlCenterDaemon) {
+    constructor(tccd: CapyControlCenterDaemon) {
         super(5000, 'DisplayRefreshrateWorker', tccd);
         this.controller = new XDisplayRefreshRateController();
     }

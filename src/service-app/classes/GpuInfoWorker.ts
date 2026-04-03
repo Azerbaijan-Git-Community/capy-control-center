@@ -27,7 +27,7 @@ import { SysFsPropertyInteger, SysFsPropertyString } from '../../common/classes/
 import { countLines, execCommandAsync } from '../../common/classes/Utils';
 import type { IdGpuInfo, IiGpuInfo } from '../../common/models/TccGpuValues';
 import { DaemonWorker } from './DaemonWorker';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class GpuInfoWorker extends DaemonWorker {
     private isNvidiaSmiInstalled: boolean = undefined;
@@ -45,7 +45,7 @@ export class GpuInfoWorker extends DaemonWorker {
     private hwmonDGpuRetryCount: number = 3;
 
     constructor(
-        public tccd: TuxedoControlCenterDaemon,
+        public tccd: CapyControlCenterDaemon,
         private availability: AvailabilityService,
     ) {
         super(2000, 'GpuInfoWorker', tccd);

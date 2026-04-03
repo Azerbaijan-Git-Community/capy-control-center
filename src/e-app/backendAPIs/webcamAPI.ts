@@ -37,7 +37,7 @@ const webcamConfigHandler: ConfigHandler = new ConfigHandler(
 function getWebcamCtrlPythonPath(): string {
     let webcamCtrolsPath: string;
     if (environmentIsProduction) {
-        webcamCtrolsPath = TccPaths.TCCD_PYTHON_CAMERACTRL_FILE;
+        webcamCtrolsPath = TccPaths.CCCD_PYTHON_CAMERACTRL_FILE;
     } else {
         webcamCtrolsPath = `${cwd}/src/cameractrls/cameractrls.py`;
     }
@@ -149,14 +149,14 @@ export const webcamHandlers: Map<string, (...args: any[]) => any> = new Map<stri
         return new Promise<boolean>((resolve: (value: boolean | PromiseLike<boolean>) => void): void => {
             const tmpWebcamPath: string = '/tmp/tmptccwebcam';
             webcamConfigHandler.writeWebcamSettings(webcamSettings, tmpWebcamPath);
-            let tccdExec: string;
+            let cccdExec: string;
             if (environmentIsProduction) {
-                tccdExec = TccPaths.TCCD_EXEC_FILE;
+                cccdExec = TccPaths.CCCD_EXEC_FILE;
             } else {
-                tccdExec = `${cwd}/dist/tuxedo-control-center/data/service/tccd`;
+                cccdExec = `${cwd}/dist/capy-control-center/data/service/cccd`;
             }
             child_process.exec(
-                `pkexec ${tccdExec} --new_webcam ${tmpWebcamPath}`,
+                `pkexec ${cccdExec} --new_webcam ${tmpWebcamPath}`,
                 (err: unknown, _stdout: string, _stderr: string): void => {
                     if (err) {
                         resolve(false);

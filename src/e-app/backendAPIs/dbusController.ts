@@ -25,9 +25,9 @@ import { ChargeType } from '../../common/classes/PowerSupplyController';
 import type { TDPInfo } from '../../common/models/TccTDPInfo';
 
 export class TccDBusController {
-    private busName: string = 'com.tuxedocomputers.tccd';
-    private path: string = '/com/tuxedocomputers/tccd';
-    private interfaceName: string = 'com.tuxedocomputers.tccd';
+    private busName: string = 'com.capycontrolcenter.cccd';
+    private path: string = '/com/capycontrolcenter/cccd';
+    private interfaceName: string = 'com.capycontrolcenter.cccd';
     private bus: dbus.MessageBus;
     private interface: dbus.ClientInterface;
     private dbusStatus: boolean = true;
@@ -205,20 +205,20 @@ export class TccDBusController {
         }
     }
 
-    async tccdVersion(): Promise<string> {
+    async cccdVersion(): Promise<string> {
         try {
             if (this.dbusStatus && this.interface) {
-                return await this.interface.TccdVersion();
+                return await this.interface.CccdVersion();
             }
         } catch (err: unknown) {
             this.dbusStatus = false;
 
             if (err instanceof dbus.DBusError) {
-                console.error(`dbusController: tccdVersion failed => ${err?.text}`);
+                console.error(`dbusController: cccdVersion failed => ${err?.text}`);
                 return '';
             }
 
-            console.error(`dbusController: tccdVersion failed => ${err}`);
+            console.error(`dbusController: cccdVersion failed => ${err}`);
             return '';
         }
     }

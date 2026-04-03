@@ -21,7 +21,7 @@ import { IntelRAPLController } from '../../common/classes/IntelRAPLController';
 import { PowerController } from '../../common/classes/PowerController';
 import type { ICpuPower } from '../../common/models/TccPowerSettings';
 import { DaemonWorker } from './DaemonWorker';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class CpuPowerWorker extends DaemonWorker {
     private RAPLConstraint0Status: boolean = false;
@@ -33,7 +33,7 @@ export class CpuPowerWorker extends DaemonWorker {
     );
     private powerWorker: PowerController;
 
-    constructor(tccd: TuxedoControlCenterDaemon) {
+    constructor(tccd: CapyControlCenterDaemon) {
         super(2000, 'CpuPowerWorker', tccd);
     }
 

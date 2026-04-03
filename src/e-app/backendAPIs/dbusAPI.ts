@@ -28,7 +28,7 @@ export const dbusHandlers: Map<string, (...args: any[]) => any> = new Map<string
         return new Promise<string>(
             (resolve: (value: string | PromiseLike<string>) => void, _reject: (reason?: unknown) => void): void => {
                 try {
-                    resolve(tccDBus.tccdVersion());
+                    resolve(tccDBus.cccdVersion());
                 } catch (err: unknown) {
                     console.error(`dbusAPI: getVersion failed => ${err}`);
                 }

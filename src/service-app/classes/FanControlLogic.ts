@@ -20,7 +20,7 @@
 import { manageCriticalTemperature } from '../../common/classes/FanUtils';
 import type { ITccFanProfile, ITccFanTableEntry } from '../../common/models/TccFanTable';
 import { getCurrentCustomProfile } from './FanControlUtils';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export enum FAN_LOGIC {
     CPU,
@@ -170,7 +170,7 @@ export class FanControlLogic {
         private fanProfile: ITccFanProfile,
         // biome-ignore lint: biome says that parameter is never read, but removing type creates an error
         private type: FAN_LOGIC,
-        public tccd: TuxedoControlCenterDaemon,
+        public tccd: CapyControlCenterDaemon,
     ) {
         if (type === FAN_LOGIC.CPU) {
             this.useTable = 'tableCPU';

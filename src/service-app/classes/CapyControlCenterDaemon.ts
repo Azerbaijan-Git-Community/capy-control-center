@@ -49,10 +49,10 @@ import { YCbCr420WorkaroundWorker } from './YCbCr420WorkaroundWorker';
 
 const tccPackage: any = require('../../package.json');
 
-export class TuxedoControlCenterDaemon extends SingleProcess {
-    static readonly CMD_RESTART_SERVICE: string = 'systemctl restart tccd.service';
-    static readonly CMD_START_SERVICE: string = 'systemctl start tccd.service';
-    static readonly CMD_STOP_SERVICE: string = 'systemctl stop tccd.service';
+export class CapyControlCenterDaemon extends SingleProcess {
+    static readonly CMD_RESTART_SERVICE: string = 'systemctl restart cccd.service';
+    static readonly CMD_START_SERVICE: string = 'systemctl start cccd.service';
+    static readonly CMD_STOP_SERVICE: string = 'systemctl stop cccd.service';
 
     public config: ConfigHandler;
 
@@ -85,7 +85,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
 
     async main(): Promise<void> {
         if (process.argv.includes('--version')) {
-            this.logLine(`TUXEDO Control Center v${tccPackage.version} node: ${process.version} arch:${os.arch()}`);
+            this.logLine(`Capy Control Center v${tccPackage.version} node: ${process.version} arch:${os.arch()}`);
             process.exit();
         }
 
@@ -104,14 +104,14 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         this.loadConfigsAndProfiles();
         await this.setupSignalHandling();
 
-        this.dbusData.tccdVersion = tccPackage.version;
+        this.dbusData.cccdVersion = tccPackage.version;
         this.stateWorker = new StateSwitcherWorker(this);
         this.chargingWorker = new ChargingWorker(this);
         this.workers.push(this.chargingWorker);
         this.workers.push(this.stateWorker);
         this.workers.push(new DisplayBacklightWorker(this));
         this.workers.push(new CpuWorker(this));
-        this.workers.push(new FanControlWorker(this, this.identifyDevice()));
+        this.workers.push(new FanControlWorker(this));
         this.workers.push(new YCbCr420WorkaroundWorker(this));
         this.workers.push(new GpuInfoWorker(this, new AvailabilityService()));
         this.workers.push(new CpuPowerWorker(this));
@@ -125,7 +125,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         await this.startWorkers();
 
         this.started = true;
-        this.logLine('TuxedoControlCenterDaemon: Daemon started');
+        this.logLine('CapyControlCenterDaemon: Daemon started');
 
         // Start continuous work for each worker with individual interval
         for (const worker of this.workers) {
@@ -133,7 +133,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
                 try {
                     await worker.work();
                 } catch (err: unknown) {
-                    console.error(`TuxedoControlCenterDaemon: Failed executing onWork() of ${worker.name} => ${err}`);
+                    console.error(`CapyControlCenterDaemon: Failed executing onWork() of ${worker.name} => ${err}`);
                 }
             }, worker.timeout);
         }
@@ -145,7 +145,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
                 worker.updateProfile(this.getCurrentProfile());
                 await worker.start();
             } catch (err: unknown) {
-                console.error(`TuxedoControlCenterDaemon: Failed executing onStart => ${err}`);
+                console.error(`CapyControlCenterDaemon: Failed executing onStart => ${err}`);
             }
         }
     }
@@ -188,7 +188,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             try {
                 await worker.exit();
             } catch (err: unknown) {
-                console.error(`TuxedoControlCenterDaemon: Failed executing onExit() => ${err}`);
+                console.error(`CapyControlCenterDaemon: Failed executing onExit() => ${err}`);
             }
         }
 
@@ -239,7 +239,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
                 const pidNumber: number = this.readPid();
                 if (Number.isNaN(pidNumber)) {
                     console.log(
-                        'TuxedoControlCenterDaemon: Failed to locate running tccd process. Cannot reload config.',
+                        'CapyControlCenterDaemon: Failed to locate running cccd process. Cannot reload config.',
                     );
                     process.exit(1);
                 } else {
@@ -284,13 +284,13 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
                     .find((p: ITccProfile): boolean => p.name === this.settings.stateMap[stateDescriptor]);
                 if (profileByName !== undefined) {
                     console.log(
-                        `TuxedoControlCenterDaemon: Missing state id assignment for '${stateId}' but found profile by name '${profileByName.name}'`,
+                        `CapyControlCenterDaemon: Missing state id assignment for '${stateId}' but found profile by name '${profileByName.name}'`,
                     );
                     this.settings.stateMap[stateDescriptor] = profileByName.id;
                 } else {
                     // Otherwise default to default values profile
                     console.log(
-                        `TuxedoControlCenterDaemon: Missing state id assignment for '${stateId}' default to '${defaultValuesProfileFilled.id}'`,
+                        `CapyControlCenterDaemon: Missing state id assignment for '${stateId}' default to '${defaultValuesProfileFilled.id}'`,
                     );
                     this.settings.stateMap[stateDescriptor] = defaultValuesProfileFilled.id;
                     needsTuxedoDefault = true;
@@ -308,13 +308,13 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
                     customProfilesFilled = [defaultValuesProfileFilled].concat(customProfilesFilled);
                     this.customProfiles = customProfilesFilled;
                     this.config.writeProfiles(this.customProfiles);
-                    console.log(`TuxedoControlCenterDaemon: Added '${defaultValuesProfileFilled.name}' to profiles`);
+                    console.log(`CapyControlCenterDaemon: Added '${defaultValuesProfileFilled.name}' to profiles`);
                 }
             }
 
             // Write updated settings
             this.config.writeSettings(this.settings);
-            console.log('TuxedoControlCenterDaemon: Saved updated settings');
+            console.log('CapyControlCenterDaemon: Saved updated settings');
         }
 
         const allProfilesFilled: ITccProfile[] = defaultProfilesFilled.concat(customProfilesFilled);
@@ -334,13 +334,13 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             let foundSameProfile: boolean = this.setCurrentProfileById(activeProfileId);
             if (!foundSameProfile) {
                 console.log(
-                    `TuxedoControlCenterDaemon: loadConfigsAndProfiles: profile by id not found: ${activeProfileId}`,
+                    `CapyControlCenterDaemon: loadConfigsAndProfiles: profile by id not found: ${activeProfileId}`,
                 );
                 foundSameProfile = this.setCurrentProfileByName(activeProfileName);
             }
             if (!foundSameProfile) {
                 console.log(
-                    `TuxedoControlCenterDaemon: loadConfigsAndProfiles: profile by name not found: ${activeProfileName}`,
+                    `CapyControlCenterDaemon: loadConfigsAndProfiles: profile by name not found: ${activeProfileName}`,
                 );
                 // Fallback
                 this.activeProfile = this.getDefaultProfile();
@@ -361,50 +361,50 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             // If settings are missing, attempt to recreate default
             // TODO purge settings no longer in ITccSettings
             if (this.settings.stateMap === undefined) {
-                this.logLine('TuxedoControlCenterDaemon: Missing statemap');
+                this.logLine('CapyControlCenterDaemon: Missing statemap');
                 this.settings.stateMap = this.config.getDefaultSettings(device).stateMap;
                 missingSetting = true;
             }
             if (this.settings.cpuSettingsEnabled === undefined) {
-                this.logLine('TuxedoControlCenterDaemon: Missing cpuSettingsEnabled setting');
+                this.logLine('CapyControlCenterDaemon: Missing cpuSettingsEnabled setting');
                 this.settings.cpuSettingsEnabled = this.config.getDefaultSettings(device).cpuSettingsEnabled;
                 missingSetting = true;
             }
             if (this.settings.fanControlEnabled === undefined) {
-                this.logLine('TuxedoControlCenterDaemon: Missing fanControlEnabled setting');
+                this.logLine('CapyControlCenterDaemon: Missing fanControlEnabled setting');
                 this.settings.fanControlEnabled = this.config.getDefaultSettings(device).fanControlEnabled;
                 missingSetting = true;
             }
             if (this.settings.keyboardBacklightControlEnabled === undefined) {
-                this.logLine('TuxedoControlCenterDaemon: Missing keyboardBacklightControlEnabled setting');
+                this.logLine('CapyControlCenterDaemon: Missing keyboardBacklightControlEnabled setting');
                 this.settings.keyboardBacklightControlEnabled =
                     this.config.getDefaultSettings(device).keyboardBacklightControlEnabled;
                 missingSetting = true;
             }
             if (this.settings.ycbcr420Workaround === undefined) {
-                this.logLine('TuxedoControlCenterDaemon: Missing ycbcr420Workaround setting');
+                this.logLine('CapyControlCenterDaemon: Missing ycbcr420Workaround setting');
                 this.settings.ycbcr420Workaround = this.config.getDefaultSettings(device).ycbcr420Workaround;
                 missingSetting = true;
             }
             if (this.settings.chargingProfile === undefined) {
-                this.logLine('TuxedoControlCenterDaemon: Missing chargingProfile setting');
+                this.logLine('CapyControlCenterDaemon: Missing chargingProfile setting');
                 this.settings.chargingProfile = this.config.getDefaultSettings(device).chargingProfile;
                 missingSetting = true;
             }
             if (this.settings.chargingPriority === undefined) {
-                this.logLine('TuxedoControlCenterDaemon: Missing chargingPriority setting');
+                this.logLine('CapyControlCenterDaemon: Missing chargingPriority setting');
                 this.settings.chargingPriority = this.config.getDefaultSettings(device).chargingPriority;
                 missingSetting = true;
             }
             if (this.settings.keyboardBacklightStates === undefined) {
-                this.logLine('TuxedoControlCenterDaemon: Missing keyboardBacklightStates setting');
+                this.logLine('CapyControlCenterDaemon: Missing keyboardBacklightStates setting');
                 this.settings.keyboardBacklightStates = this.config.getDefaultSettings(device).keyboardBacklightStates;
                 missingSetting = true;
             }
             missingSetting = this.syncOutputPortsSetting();
 
             if (missingSetting) {
-                throw Error('TuxedoControlCenterDaemon: Missing setting');
+                throw Error('CapyControlCenterDaemon: Missing setting');
             }
         } catch (_err: unknown) {
             // No settings available, create default settings
@@ -415,11 +415,11 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
                 }
                 this.config.writeSettings(this.settings);
                 this.logLine(
-                    `TuxedoControlCenterDaemon: Filled missing settings with default: "${this.config.pathSettings}"`,
+                    `CapyControlCenterDaemon: Filled missing settings with default: "${this.config.pathSettings}"`,
                 );
             } catch (err: unknown) {
                 console.error(
-                    `TuxedoControlCenterDaemon: Failed to fill missing settings with default: ${this.config.pathSettings} => ${err}`,
+                    `CapyControlCenterDaemon: Failed to fill missing settings with default: ${this.config.pathSettings} => ${err}`,
                 );
             }
         }
@@ -430,10 +430,10 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             this.customProfiles = this.config.getDefaultCustomProfiles(device);
             try {
                 this.config.writeProfiles(this.customProfiles);
-                this.logLine(`TuxedoControlCenterDaemon: Wrote default profiles: ${this.config.pathProfiles}`);
+                this.logLine(`CapyControlCenterDaemon: Wrote default profiles: ${this.config.pathProfiles}`);
             } catch (err: unknown) {
                 console.error(
-                    `TuxedoControlCenterDaemon: Failed to write default profiles: ${this.config.pathProfiles} => ${err}`,
+                    `CapyControlCenterDaemon: Failed to write default profiles: ${this.config.pathProfiles} => ${err}`,
                 );
             }
         }
@@ -603,7 +603,7 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
         if (profile.id === undefined) {
             profile.id = generateProfileId();
             console.log(
-                `TuxedoControlCenterDaemon: fillDeviceSpecificDefaults: Generated id (${profile.id}) for ${profile.name}`,
+                `CapyControlCenterDaemon: fillDeviceSpecificDefaults: Generated id (${profile.id}) for ${profile.name}`,
             );
         }
 
@@ -739,8 +739,8 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
             }
         }
 
-        const defaultODMProfileName: string = ODMProfileWorker.getDefaultODMPerformanceProfile(dev);
-        const availableODMProfiles: string[] = ODMProfileWorker.getAvailableODMPerformanceProfiles(dev);
+        const defaultODMProfileName: string = ODMProfileWorker.getDefaultODMPerformanceProfile();
+        const availableODMProfiles: string[] = ODMProfileWorker.getAvailableODMPerformanceProfiles();
         if (profile.odmProfile === undefined || !availableODMProfiles.includes(profile.odmProfile.name)) {
             profile.odmProfile = {
                 name: defaultODMProfileName,
@@ -784,12 +784,12 @@ export class TuxedoControlCenterDaemon extends SingleProcess {
                 try {
                     this.config.writeConfig<T>(newConfig, targetConfigPath, { mode: writeFileMode });
                 } catch (err: unknown) {
-                    console.error(`TuxedoControlCenterDaemon: Error on write option ${optionString} => ${err}`);
+                    console.error(`CapyControlCenterDaemon: Error on write option ${optionString} => ${err}`);
                     return false;
                 }
             } catch (err: unknown) {
                 console.error(
-                    `TuxedoControlCenterDaemon: Error on read option ${optionString}: with path ${newConfigPath} => ${err}`,
+                    `CapyControlCenterDaemon: Error on read option ${optionString}: with path ${newConfigPath} => ${err}`,
                 );
                 return false;
             }

@@ -75,7 +75,7 @@ export class MainGuiComponent implements OnInit, OnDestroy {
 
                     if (!dbusAvailable && this.retryCount > 3) {
                         alert(
-                            $localize`:@@msgboxMessageServiceUnavailable:The background service tccd is not available. Please check the corresponding system logs or restart this service manually.`,
+                            $localize`:@@msgboxMessageServiceUnavailable:The background service cccd is not available. Please check the corresponding system logs or restart this service manually.`,
                         );
                         this.subscriptions.unsubscribe();
                         this.utils.quit();
@@ -83,7 +83,7 @@ export class MainGuiComponent implements OnInit, OnDestroy {
 
                     if (!this.dbus.dataLoaded && this.retryCount > 3) {
                         alert(
-                            $localize`:@@msgboxMessagDataUnavailable:Profiles are not available. Please check the corresponding system logs or restart tccd manually.`,
+                            $localize`:@@msgboxMessagDataUnavailable:Profiles are not available. Please check the corresponding system logs or restart cccd manually.`,
                         );
                         this.subscriptions.unsubscribe();
                         this.utils.quit();

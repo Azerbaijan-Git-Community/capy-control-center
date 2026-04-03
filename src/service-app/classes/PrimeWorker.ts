@@ -21,7 +21,7 @@ import * as fs from 'node:fs';
 import { delay, execCommandAsync } from '../../common/classes/Utils';
 import { TUXEDODevice } from '../../common/models/DefaultProfiles';
 import { DaemonWorker } from './DaemonWorker';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 const fsp: typeof import('fs').promises = require('node:fs').promises;
 
@@ -31,7 +31,7 @@ export class PrimeWorker extends DaemonWorker {
     private primeAvailable: boolean = false;
     private primeSupported: boolean = false;
 
-    constructor(tccd: TuxedoControlCenterDaemon) {
+    constructor(tccd: CapyControlCenterDaemon) {
         super(10000, 'PrimeWorker', tccd);
         this.tuxedoDevice = this.tccd.identifyDevice();
     }

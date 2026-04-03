@@ -286,7 +286,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
         this.iGpuPower = iGpuInfo?.powerDraw ?? -1;
     }
 
-    // checks and sets status while dashboard is active since a wake-up will restart tccd and reset values
+    // checks and sets status while dashboard is active since a wake-up will restart cccd and reset values
     private ensureSensorDataCollectionEnabled(): void {
         if (!this.tccdbus.sensorDataCollectionStatus?.value && this.dashboardVisibility) {
             this.tccdbus.setSensorDataCollectionStatus(true);

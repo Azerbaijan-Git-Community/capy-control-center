@@ -21,7 +21,7 @@ import { ChargingPriorityController } from '../../common/classes/ChargingPriorit
 import { ChargingProfileController } from '../../common/classes/ChargingProfileController';
 import { ChargeType, PowerSupplyController } from '../../common/classes/PowerSupplyController';
 import { DaemonWorker } from './DaemonWorker';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class ChargingWorker extends DaemonWorker {
     private chargingProfile: ChargingProfileController = new ChargingProfileController(
@@ -31,7 +31,7 @@ export class ChargingWorker extends DaemonWorker {
         '/sys/devices/platform/tuxedo_keyboard/charging_priority',
     );
 
-    constructor(tccd: TuxedoControlCenterDaemon) {
+    constructor(tccd: CapyControlCenterDaemon) {
         super(10000, 'ChargingWorker', tccd);
     }
 

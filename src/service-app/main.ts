@@ -20,9 +20,9 @@
 /**
  * Start point of TUXEDO Control Center Service
  */
-import { TuxedoControlCenterDaemon } from './classes/TuxedoControlCenterDaemon';
+import { CapyControlCenterDaemon } from './classes/CapyControlCenterDaemon';
 
-const tccd = new TuxedoControlCenterDaemon();
+const tccd = new CapyControlCenterDaemon();
 
 // Start program
 tccd.main().catch((err: unknown): void => console.error(`main failed => ${err}`));

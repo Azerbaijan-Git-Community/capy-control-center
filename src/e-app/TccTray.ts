@@ -1,20 +1,20 @@
 /*!
  * Copyright (c) 2019-2026 TUXEDO Computers GmbH <tux@tuxedocomputers.com>
  *
- * This file is part of TUXEDO Control Center.
+ * This file is part of Capy Control Center.
  *
- * TUXEDO Control Center is free software: you can redistribute it and/or modify
+ * Capy Control Center is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * TUXEDO Control Center is distributed in the hope that it will be useful,
+ * Capy Control Center is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
+ * along with Capy Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import { Menu, type MenuItemConstructorOptions, Tray } from 'electron';
@@ -39,8 +39,8 @@ export class TccTray {
     public async create(): Promise<void> {
         if (!this.tray) {
             this.tray = new Tray(this.trayIcon);
-            this.tray.setTitle('TUXEDO Control Center');
-            this.tray.setToolTip('TUXEDO Control Center');
+            this.tray.setTitle('Capy Control Center');
+            this.tray.setToolTip('Capy Control Center');
         }
 
         const profilesSubmenu: MenuItemConstructorOptions[] = this.state.profiles.map(
@@ -65,13 +65,7 @@ export class TccTray {
         profilesSubmenu.unshift({ label: 'Activate profile temporarily', enabled: false }, { type: 'separator' });
 
         const contextMenu: Menu = Menu.buildFromTemplate([
-            { label: 'TUXEDO Control Center', type: 'normal', click: (): void => this.events.startTCCClick() },
-            {
-                label: 'Aquaris control',
-                type: 'normal',
-                click: (): void => this.events.startAquarisControl(),
-                visible: this.state.hasAquaris,
-            },
+            { label: 'Capy Control Center', type: 'normal', click: (): void => this.events.startTCCClick() },
             {
                 label: 'Profiles',
                 submenu: profilesSubmenu,

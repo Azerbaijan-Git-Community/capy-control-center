@@ -1584,8 +1584,8 @@ Commercial register number - Part B of the commercial register - 27755
         </context-group>
       </trans-unit>
       <trans-unit id="msgboxMessageServiceUnavailable" datatype="html">
-        <source>The background service tccd is not available. Please check the corresponding system logs or restart this service manually.</source>
-        <target state="new">The background service tccd is not available. Please check the corresponding system logs or restart this service manually.</target>
+        <source>The background service cccd is not available. Please check the corresponding system logs or restart this service manually.</source>
+        <target state="new">The background service cccd is not available. Please check the corresponding system logs or restart this service manually.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/main-gui/main-gui.component.ts</context>
           <context context-type="linenumber">78</context>
@@ -3886,8 +3886,8 @@ Commercial register number - Part B of the commercial register - 27755
         </context-group>
       </trans-unit>
       <trans-unit id="msgboxMessagDataUnavailable" datatype="html">
-        <source>Profiles are not available. Please check the corresponding system logs or restart tccd manually.</source>
-        <target state="new">Profiles are not available. Please check the corresponding system logs or restart tccd manually.</target>
+        <source>Profiles are not available. Please check the corresponding system logs or restart cccd manually.</source>
+        <target state="new">Profiles are not available. Please check the corresponding system logs or restart cccd manually.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/main-gui/main-gui.component.ts</context>
           <context context-type="linenumber">86</context>

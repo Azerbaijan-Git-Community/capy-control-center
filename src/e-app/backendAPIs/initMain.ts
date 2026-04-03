@@ -33,9 +33,9 @@ import { activateTccGui, createPrimeWindow, quitCurrentTccSession } from './brow
 import { tccDBus } from './dbusAPI';
 import { loadTranslation } from './utilsAPI';
 
-export const tray: TccTray = new TccTray(path.join(__dirname, '../../../data/dist-data/tuxedo-control-center_256.png'));
+export const tray: TccTray = new TccTray(path.join(__dirname, '../../../data/dist-data/capy-control-center_256.png'));
 const trayOnlyOption: boolean = process.argv.includes('--tray');
-const noTccdVersionCheck: boolean = process.argv.includes('--no-tccd-version-check');
+const noCccdVersionCheck: boolean = process.argv.includes('--no-cccd-version-check');
 export const watchOption: boolean = process.argv.includes('--watch');
 const availableLanguages: string[] = ['en', 'de'];
 let powersaveBlockerId: number;
@@ -49,7 +49,7 @@ const tccStandardConfigFile: string = path.join(tccConfigDir, 'user.conf');
 // Tweak to get correct dirname for resource files outside app.asar
 const appPath: string = __dirname.replace('app.asar/', '');
 const autostartLocation: string = path.join(os.homedir(), '.config/autostart');
-const autostartDesktopFilename = 'tuxedo-control-center-tray.desktop';
+const autostartDesktopFilename = 'capy-control-center-tray.desktop';
 export const translation = new NgTranslations();
 const applicationLock: boolean = app.requestSingleInstanceLock();
 
@@ -115,7 +115,7 @@ function exitIfProcessExists(): void {
             if (userDataDir) {
                 singletonLockPath = path.join(userDataDir, 'SingletonLock');
             } else {
-                singletonLockPath = '~/.config/tuxedo-control-center/SingletonLock';
+                singletonLockPath = '~/.config/capy-control-center/SingletonLock';
             }
 
             singletonLock = child_process.execSync(`readlink ${singletonLockPath}`).toString().trim();
@@ -135,7 +135,7 @@ function exitIfProcessExists(): void {
             app.exit(0);
         }
     } else {
-        console.log('initMain: TUXEDO Control Center is already running');
+        console.log('initMain: Capy Control Center is already running');
         app.exit(0);
     }
 }
@@ -217,16 +217,16 @@ async function initMain(): Promise<void> {
         await activateTccGui();
     }
 
-    if (!noTccdVersionCheck) {
-        // Regularly check if running tccd version is different to running gui version
-        const tccdVersionCheckInterval = 5000;
+    if (!noCccdVersionCheck) {
+        // Regularly check if running cccd version is different to running gui version
+        const cccdVersionCheckInterval = 5000;
         // todo: refactor, too many indents
         setInterval(async (): Promise<void> => {
             const dbusAvailable: boolean = await tccDBus.dbusAvailable();
             if (dbusAvailable) {
-                const tccdVersion: string = await tccDBus.tccdVersion();
-                if (tccdVersion?.length > 0 && tccdVersion !== app.getVersion()) {
-                    console.log('initMain: Other tccd version detected, restarting..');
+                const cccdVersion: string = await tccDBus.cccdVersion();
+                if (cccdVersion?.length > 0 && cccdVersion !== app.getVersion()) {
+                    console.log('initMain: Other cccd version detected, restarting..');
                     process.on('exit', (): void => {
                         child_process.spawn(process.argv[0], process.argv.slice(1).concat(['--tray']), {
                             cwd: process.cwd(),
@@ -237,7 +237,7 @@ async function initMain(): Promise<void> {
                     process.exit();
                 }
             }
-        }, tccdVersionCheckInterval);
+        }, cccdVersionCheckInterval);
     }
     tccDBus.consumeModeReapplyPending().then((result: boolean): void => {
         if (result) {

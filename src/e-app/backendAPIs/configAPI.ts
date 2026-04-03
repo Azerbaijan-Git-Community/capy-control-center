@@ -36,15 +36,15 @@ const config: ConfigHandler = new ConfigHandler(
 async function pkexecWriteCustomProfilesAsync(newProfileList: ITccProfile[]): Promise<boolean> {
     const tmpProfilesPath: string = '/tmp/tmptccprofiles';
     config.writeProfiles(newProfileList, tmpProfilesPath);
-    let tccdExec: string;
+    let cccdExec: string;
     if (environmentIsProduction) {
-        tccdExec = TccPaths.TCCD_EXEC_FILE;
+        cccdExec = TccPaths.CCCD_EXEC_FILE;
     } else {
-        tccdExec = `${cwd}/dist/tuxedo-control-center/data/service/tccd`;
+        cccdExec = `${cwd}/dist/capy-control-center/data/service/cccd`;
     }
 
     try {
-        await execFile(`pkexec ${tccdExec} --new_profiles ${tmpProfilesPath}`);
+        await execFile(`pkexec ${cccdExec} --new_profiles ${tmpProfilesPath}`);
         return true;
     } catch (err: unknown) {
         console.error(`configAPI: pkexecWriteCustomProfilesAsync failed => ${err}`);
@@ -55,15 +55,15 @@ async function pkexecWriteCustomProfilesAsync(newProfileList: ITccProfile[]): Pr
 function pkexecWriteCustomProfiles(profiles: ITccProfile[]): boolean {
     const tmpProfilesPath = '/tmp/tmptccprofiles';
     config.writeProfiles(profiles, tmpProfilesPath);
-    let tccdExec: string;
+    let cccdExec: string;
     if (environmentIsProduction) {
-        tccdExec = TccPaths.TCCD_EXEC_FILE;
+        cccdExec = TccPaths.CCCD_EXEC_FILE;
     } else {
-        tccdExec = `${cwd}/dist/tuxedo-control-center/data/service/tccd`;
+        cccdExec = `${cwd}/dist/capy-control-center/data/service/cccd`;
     }
     // https://stackoverflow.com/questions/57484453/how-to-get-err-stderr-from-execsync
     try {
-        execFileSync(`pkexec ${tccdExec} --new_profiles ${tmpProfilesPath}`);
+        execFileSync(`pkexec ${cccdExec} --new_profiles ${tmpProfilesPath}`);
         return true;
     } catch (err: unknown) {
         console.error(`configAPI: pkexecWriteCustomProfiles failed => ${err}`);
@@ -76,17 +76,17 @@ async function pkexecWriteConfigAsync(settings: ITccSettings, profiles: ITccProf
     const tmpSettingsPath = '/tmp/tmptccsettings';
     config.writeProfiles(profiles, tmpProfilesPath);
     config.writeSettings(settings, tmpSettingsPath);
-    let tccdExec: string;
+    let cccdExec: string;
 
     if (environmentIsProduction) {
-        tccdExec = TccPaths.TCCD_EXEC_FILE;
+        cccdExec = TccPaths.CCCD_EXEC_FILE;
     } else {
-        tccdExec = `${cwd}/dist/tuxedo-control-center/data/service/tccd`;
+        cccdExec = `${cwd}/dist/capy-control-center/data/service/cccd`;
     }
 
     return new Promise<boolean>(
         (resolve: (value: boolean | PromiseLike<boolean>) => void, _reject: (reason?: unknown) => void): void => {
-            execFile(`pkexec ${tccdExec} --new_profiles ${tmpProfilesPath} --new_settings ${tmpSettingsPath}`)
+            execFile(`pkexec ${cccdExec} --new_profiles ${tmpProfilesPath} --new_settings ${tmpSettingsPath}`)
                 .then((data: { data: string; error: unknown }): void => {
                     if (data.error) {
                         resolve(false);
@@ -111,15 +111,15 @@ ipcMain.on(
         newSettings.stateMap[stateId] = profileId;
         const tmpSettingsPath = '/tmp/tmptccsettings';
         config.writeSettings(newSettings, tmpSettingsPath);
-        let tccdExec: string;
+        let cccdExec: string;
 
         if (environmentIsProduction) {
-            tccdExec = TccPaths.TCCD_EXEC_FILE;
+            cccdExec = TccPaths.CCCD_EXEC_FILE;
         } else {
-            tccdExec = `${cwd}/dist/tuxedo-control-center/data/service/tccd`;
+            cccdExec = `${cwd}/dist/capy-control-center/data/service/cccd`;
         }
         // todo: error handling
-        execFile(`pkexec ${tccdExec} --new_settings ${tmpSettingsPath}`);
+        execFile(`pkexec ${cccdExec} --new_settings ${tmpSettingsPath}`);
     },
 );
 

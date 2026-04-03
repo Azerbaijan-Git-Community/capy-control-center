@@ -22,7 +22,7 @@ import { ScalingDriver } from '../../common/classes/LogicalCpuController';
 import { TUXEDODevice } from '../../common/models/DefaultProfiles';
 import type { ITccProfile } from '../../common/models/TccProfile';
 import { DaemonWorker } from './DaemonWorker';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class CpuWorker extends DaemonWorker {
     private readonly basePath: string = '/sys/devices/system/cpu';
@@ -37,7 +37,7 @@ export class CpuWorker extends DaemonWorker {
     private noEPPWriteQuirk: boolean;
     private device: TUXEDODevice;
 
-    constructor(tccd: TuxedoControlCenterDaemon) {
+    constructor(tccd: CapyControlCenterDaemon) {
         super(10000, 'CpuWorker', tccd);
         this.cpuCtrl = new CpuController(this.basePath);
 

@@ -23,10 +23,10 @@ import type { ITccFanProfile } from '../../common/models/TccFanTable';
 import type { ITccProfile } from '../../common/models/TccProfile';
 import type { FAN_LOGIC } from './FanControlLogic';
 import { FanControlLogic } from './FanControlLogic';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export abstract class FanControlBaseClass {
-    constructor(public tccd: TuxedoControlCenterDaemon) {}
+    constructor(public tccd: CapyControlCenterDaemon) {}
 
     public fans: Map<number, FanControlLogic>;
 

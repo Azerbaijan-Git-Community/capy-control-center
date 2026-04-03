@@ -17,10 +17,10 @@
  * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export abstract class DaemonListener {
-    constructor(protected tccd: TuxedoControlCenterDaemon) {}
+    constructor(protected tccd: CapyControlCenterDaemon) {}
 
     public abstract onActiveProfileChanged(): void;
 }

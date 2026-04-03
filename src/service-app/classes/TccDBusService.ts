@@ -20,18 +20,18 @@
 import * as dbus from 'dbus-next';
 import { DaemonWorker } from './DaemonWorker';
 import { type TccDBusData, TccDBusInterface, TccDBusOptions } from './TccDBusInterface';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class TccDBusService extends DaemonWorker {
     private interface: TccDBusInterface;
-    private readonly path: string = '/com/tuxedocomputers/tccd';
+    private readonly path: string = '/com/capycontrolcenter/cccd';
 
     private bus: dbus.MessageBus;
 
     private started: boolean = false;
 
     constructor(
-        tccd: TuxedoControlCenterDaemon,
+        tccd: CapyControlCenterDaemon,
         private dbusData: TccDBusData,
     ) {
         super(1500, 'TccDbusServiceWorker', tccd);
@@ -54,7 +54,7 @@ export class TccDBusService extends DaemonWorker {
     public async onStart(): Promise<void> {
         if (!this.started) {
             this.bus
-                .requestName('com.tuxedocomputers.tccd', 0)
+                .requestName('com.capycontrolcenter.cccd', 0)
                 .then((_name: number): void => {
                     try {
                         this.bus.export(this.path, this.interface);

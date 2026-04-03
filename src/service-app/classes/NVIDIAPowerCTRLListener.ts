@@ -20,14 +20,14 @@
 import { SysFsPropertyInteger } from '../../common/classes/SysFsProperties';
 import { execCommandSync } from '../../common/classes/Utils';
 import { DaemonListener } from './DaemonListener';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class NVIDIAPowerCTRLListener extends DaemonListener {
     private ctgpOffsetPath: string = '/sys/devices/platform/tuxedo_nvidia_power_ctrl/ctgp_offset';
     private ctgpOffsetSysfsProp: SysFsPropertyInteger = new SysFsPropertyInteger(this.ctgpOffsetPath);
     private ctgpAvailable: boolean = this.ctgpOffsetSysfsProp.isAvailable() && this.checkNvidiaSmiInstalled();
 
-    constructor(tccd: TuxedoControlCenterDaemon) {
+    constructor(tccd: CapyControlCenterDaemon) {
         super(tccd);
 
         this.init();

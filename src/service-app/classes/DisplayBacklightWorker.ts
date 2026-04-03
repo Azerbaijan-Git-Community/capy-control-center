@@ -20,13 +20,13 @@
 import { DisplayBacklightController } from '../../common/classes/DisplayBacklightController';
 import type { ITccProfile } from '../../common/models/TccProfile';
 import { DaemonWorker } from './DaemonWorker';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class DisplayBacklightWorker extends DaemonWorker {
     private controllers: DisplayBacklightController[];
     private basePath: string = '/sys/class/backlight';
 
-    constructor(tccd: TuxedoControlCenterDaemon) {
+    constructor(tccd: CapyControlCenterDaemon) {
         super(3000, 'DisplayBacklightWorker', tccd);
     }
 

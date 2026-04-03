@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>com.capycontrolcenter.ccc</id>
+
+  <name>Capy Control Center</name>
+  <summary>A tool to control performance, energy, fan and comfort settings on Linux laptops</summary>
+
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <project_group>Capy Control Center</project_group>
+
+  <description>
+    <p>
+      Capy Control Center is a comprehensive tool to adjust and monitor performance, energy, fan and comfort settings on Linux laptops. It works with standard Linux kernel interfaces to provide universal hardware control.
+    </p>
+    <ul>
+      <li>Dashboard: Temperatures | Power draw | Clock frequencies | Fan speeds</li>
+      <li>Pre-defined profiles | Custom profiles</li>
+      <li>CPU: Power limit control | Clock speed control</li>
+      <li>Display: Brightness | Refresh rate</li>
+      <li>Fan: Custom fan curves | Automatic control</li>
+      <li>Battery: Charging profiles | Charge thresholds</li>
+      <li>Webcam: Exposure | Balance | Colors</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">capy-control-center.desktop</launchable>
+
+  <url type="homepage">https://github.com/sudo-oglan/capy-control-center</url>
+  <url type="bugtracker">https://github.com/sudo-oglan/capy-control-center/issues</url>
+  <categories>
+    <category>Settings</category>
+    <category>System</category>
+  </categories>
+  <keywords>
+    <keyword>fan control</keyword>
+    <keyword>keyboard backlight</keyword>
+    <keyword>keyboard</keyword>
+    <keyword>webcam</keyword>
+    <keyword>laptop</keyword>
+    <keyword>power management</keyword>
+  </keywords>
+</component>

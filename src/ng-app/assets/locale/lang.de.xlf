@@ -1579,8 +1579,8 @@ Handelsregisternummer HRB 27755
         </context-group>
       </trans-unit>
       <trans-unit id="msgboxMessageServiceUnavailable" datatype="html">
-        <source>The background service tccd is not available. Please check the corresponding system logs or restart this service manually.</source>
-        <target state="new">Der Hintergrunddienst tccd ist nicht verfügbar. Bitte prüfen Sie die entsprechenden Systemprotokolle oder starten Sie diesen Dienst manuell neu.</target>
+        <source>The background service cccd is not available. Please check the corresponding system logs or restart this service manually.</source>
+        <target state="new">Der Hintergrunddienst cccd ist nicht verfügbar. Bitte prüfen Sie die entsprechenden Systemprotokolle oder starten Sie diesen Dienst manuell neu.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/main-gui/main-gui.component.ts</context>
           <context context-type="linenumber">78</context>
@@ -3880,8 +3880,8 @@ Handelsregisternummer HRB 27755
         </context-group>
       </trans-unit>
       <trans-unit id="msgboxMessagDataUnavailable" datatype="html">
-        <source>Profiles are not available. Please check the corresponding system logs or restart tccd manually.</source>
-        <target state="new">Profile sind nicht verfügbar. Bitte prüfen Sie die entsprechenden Systemprotokolle oder starten Sie tccd manuell neu.</target>
+        <source>Profiles are not available. Please check the corresponding system logs or restart cccd manually.</source>
+        <target state="new">Profile sind nicht verfügbar. Bitte prüfen Sie die entsprechenden Systemprotokolle oder starten Sie cccd manuell neu.</target>
         <context-group purpose="location">
           <context context-type="sourcefile">src/ng-app/app/main-gui/main-gui.component.ts</context>
           <context context-type="linenumber">86</context>

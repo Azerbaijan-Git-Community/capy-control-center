@@ -1,32 +1,30 @@
 /*!
  * Copyright (c) 2019-2026 TUXEDO Computers GmbH <tux@tuxedocomputers.com>
  *
- * This file is part of TUXEDO Control Center.
+ * This file is part of Capy Control Center.
  *
- * TUXEDO Control Center is free software: you can redistribute it and/or modify
+ * Capy Control Center is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * TUXEDO Control Center is distributed in the hope that it will be useful,
+ * Capy Control Center is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
+ * along with Capy Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-import type { TUXEDODevice } from '../../common/models/DefaultProfiles';
 import { FanData } from '../../common/models/IFanData';
 import type { ITccFanProfile, ITccFanTableEntry } from '../../common/models/TccFanTable';
 import { DaemonWorker } from './DaemonWorker';
 import type { FanControlBaseClass } from './FanControlBaseClass';
 import type { FanControlLogic } from './FanControlLogic';
-import { FanControlPwm } from './FanControlPwm';
-import { FanControlTuxi } from './FanControlTuxi';
+import { FanControlHwmon } from './FanControlHwmon';
 import { getCurrentCustomProfile } from './FanControlUtils';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class FanControlWorker extends DaemonWorker {
     private fanApi: FanControlBaseClass;
@@ -67,12 +65,10 @@ export class FanControlWorker extends DaemonWorker {
             }),
         ),
     };
-    private tuxedoDevice: TUXEDODevice;
     private fanCheckCounter: number = 0;
 
-    constructor(tccd: TuxedoControlCenterDaemon, tuxedoDevice: TUXEDODevice) {
+    constructor(tccd: CapyControlCenterDaemon) {
         super(1000, 'FanControlWorker', tccd);
-        this.tuxedoDevice = tuxedoDevice;
         this.updateDbusData();
     }
 
@@ -84,19 +80,11 @@ export class FanControlWorker extends DaemonWorker {
         this.mapStatus = false;
 
         if (!this.fanApi) {
-            const fanControlClasses: {
-                class: FanControlTuxi | FanControlPwm;
-                name: string;
-            }[] = [
-                { class: new FanControlTuxi(this.tccd, this.tuxedoDevice), name: 'tuxi' },
-                { class: new FanControlPwm(this.tccd), name: 'pwm' },
-            ];
+            const fanControl = new FanControlHwmon(this.tccd);
+            this.fanApi = fanControl;
 
-            for (const { class: fanClass, name } of fanControlClasses) {
-                this.fanApi = fanClass;
-                if (await this.initializeFanControl(this.fanApi, name)) {
-                    return;
-                }
+            if (await this.initializeFanControl(this.fanApi, 'hwmon')) {
+                return;
             }
 
             this.fanApi = null;

@@ -18,14 +18,14 @@
  */
 
 import type { ITccProfile } from '../../common/models/TccProfile';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export abstract class DaemonWorker {
     constructor(
         public readonly timeout: number,
         public readonly name: string,
         // Also inject the state (i.e configs etc..)
-        protected tccd: TuxedoControlCenterDaemon,
+        protected tccd: CapyControlCenterDaemon,
     ) {}
 
     public timer: NodeJS.Timeout;

@@ -1,0 +1,10 @@
+[Unit]
+Description=Capy Control Center Service
+
+[Service]
+Type=simple
+ExecStart=/opt/capy-control-center/resources/dist/capy-control-center/data/service/cccd --start
+ExecStop=/opt/capy-control-center/resources/dist/capy-control-center/data/service/cccd --stop
+
+[Install]
+WantedBy=multi-user.target

@@ -110,7 +110,7 @@ export async function createPrimeWindow(langId: string, primeSelectMode: string)
         resizable: false,
         minWidth: windowWidth,
         minHeight: windowHeight,
-        icon: path.join(__dirname, '../../../data/dist-data/tuxedo-control-center_256.png'),
+        icon: path.join(__dirname, '../../../data/dist-data/capy-control-center_256.png'),
         webPreferences: {
             sandbox: false,
             nodeIntegration: false,
@@ -155,14 +155,14 @@ async function createTccWindow(langId: string, module?: string): Promise<void> {
     }
 
     tccWindow = new BrowserWindow({
-        title: 'TUXEDO Control Center',
+        title: 'Capy Control Center',
         width: windowWidth,
         height: windowHeight,
         frame: true,
         resizable: true,
         minWidth: windowWidth,
         minHeight: windowHeight,
-        icon: path.join(__dirname, '../../../data/dist-data/tuxedo-control-center_256.png'),
+        icon: path.join(__dirname, '../../../data/dist-data/capy-control-center_256.png'),
         webPreferences: {
             sandbox: false,
             nodeIntegration: false,
@@ -222,7 +222,7 @@ export async function createWebcamPreview(langId: string, arg: WebcamConstraints
         resizable: false,
         minWidth: windowWidth,
         minHeight: windowHeight,
-        icon: path.join(__dirname, '../../../data/dist-data/tuxedo-control-center_256.png'),
+        icon: path.join(__dirname, '../../../data/dist-data/capy-control-center_256.png'),
         webPreferences: {
             sandbox: false,
             nodeIntegration: false,

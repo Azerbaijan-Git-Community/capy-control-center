@@ -20,10 +20,10 @@
 import * as fs from 'node:fs';
 import { fileOK } from '../../common/classes/Utils';
 import { DaemonWorker } from './DaemonWorker';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class YCbCr420WorkaroundWorker extends DaemonWorker {
-    constructor(tccd: TuxedoControlCenterDaemon) {
+    constructor(tccd: CapyControlCenterDaemon) {
         // todo: only run worker once, no timeout should be required
         super(100000, 'YCbCr420WorkaroundWorker', tccd);
 

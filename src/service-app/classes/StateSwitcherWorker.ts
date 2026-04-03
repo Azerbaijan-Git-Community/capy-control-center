@@ -20,7 +20,7 @@
 import { determineState } from '../../common/classes/StateUtils';
 import type { ProfileStates } from '../../common/models/TccSettings';
 import { DaemonWorker } from './DaemonWorker';
-import type { TuxedoControlCenterDaemon } from './TuxedoControlCenterDaemon';
+import type { CapyControlCenterDaemon } from './CapyControlCenterDaemon';
 
 export class StateSwitcherWorker extends DaemonWorker {
     private currentState: ProfileStates;
@@ -28,7 +28,7 @@ export class StateSwitcherWorker extends DaemonWorker {
 
     private refreshProfile: boolean = false;
 
-    constructor(tccd: TuxedoControlCenterDaemon) {
+    constructor(tccd: CapyControlCenterDaemon) {
         super(2000, 'StateSwitcherWorker', tccd);
     }
 

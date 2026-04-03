@@ -1,20 +1,20 @@
 /*!
  * Copyright (c) 2019-2026 TUXEDO Computers GmbH <tux@tuxedocomputers.com>
  *
- * This file is part of TUXEDO Control Center.
+ * This file is part of Capy Control Center.
  *
- * TUXEDO Control Center is free software: you can redistribute it and/or modify
+ * Capy Control Center is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
  *
- * TUXEDO Control Center is distributed in the hope that it will be useful,
+ * Capy Control Center is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
  *
  * You should have received a copy of the GNU General Public License
- * along with TUXEDO Control Center.  If not, see <https://www.gnu.org/licenses/>.
+ * along with Capy Control Center.  If not, see <https://www.gnu.org/licenses/>.
  */
 
 import * as fs from 'node:fs';
@@ -25,10 +25,9 @@ import type { FanControlLogic } from './FanControlLogic';
 import { FAN_LOGIC } from './FanControlLogic';
 
 export class FanControlHwmon extends FanControlBaseClass {
-    public fanControlName: string = '';
+    public fanControlName: string = 'hwmon';
     private hwmonPath: string = '';
     private writeAvailable: boolean = false;
-    private fanControlPath: string = '/sys/bus/platform/devices/tuxedo_fan_control/';
 
     private fanSpeedInputMap: Map<number, SysFsPropertyInteger>;
     private fanMaxInputMap: Map<number, SysFsPropertyInteger>;
@@ -58,19 +57,30 @@ export class FanControlHwmon extends FanControlBaseClass {
         return await this.getFilteredAndMappedFiles(files, /^temp\d/);
     }
 
+    private async getPwmFiles(files: string[]): Promise<string[]> {
+        return Array.from(
+            new Set(
+                files
+                    .filter((entry: string): RegExpMatchArray => entry.match(/^pwm\d+$/))
+            ),
+        );
+    }
+
     // 1 = manual mode, 2 = automatic mode
     private async setHwmonPwmEnable(status: number): Promise<void> {
         if (this.writeAvailable) {
-            const pwmfiles: string[] = await fs.promises.readdir(this.fanControlPath);
-            const fanFiles: string[] = await this.getFanFiles(pwmfiles);
+            const hwmonFiles: string[] = await fs.promises.readdir(this.hwmonPath);
+            const pwmFiles: string[] = await this.getPwmFiles(hwmonFiles);
 
-            for (const fanFile of fanFiles) {
-                const fanPwm: SysFsPropertyInteger = await this.getPropertyInteger(
-                    this.fanControlPath,
-                    fanFile,
-                    '_pwm_enable',
+            for (const pwmFile of pwmFiles) {
+                const pwmEnable: SysFsPropertyInteger = await this.getPropertyInteger(
+                    this.hwmonPath,
+                    pwmFile,
+                    '_enable',
                 );
-                await fanPwm.writeValueA(status);
+                if (pwmEnable.isAvailable()) {
+                    await pwmEnable.writeValueA(status);
+                }
             }
         }
     }
@@ -206,7 +216,7 @@ export class FanControlHwmon extends FanControlBaseClass {
         return {
             speedInput: await this.getPropertyInteger(this.hwmonPath, `fan${fanIndex.toString()}`, '_input'),
             fanMaxInput: await this.getPropertyInteger(this.hwmonPath, `fan${fanIndex.toString()}`, '_max'),
-            pwmInput: await this.getPropertyInteger(this.fanControlPath, `fan${fanIndex.toString()}`, '_pwm'),
+            pwmInput: await this.getPropertyInteger(this.hwmonPath, `pwm${fanIndex.toString()}`, ''),
             fanLabel: await this.getPropertyString(this.hwmonPath, `fan${fanIndex.toString()}`, '_label'),
         };
     }
@@ -349,17 +359,42 @@ export class FanControlHwmon extends FanControlBaseClass {
     }
 
     public async getHwmonPath(): Promise<string | undefined> {
-        throw new Error('FanControlHwmon: getHwmonPath() not implemented');
+        try {
+            const basePath = '/sys/class/hwmon';
+            const hwmonDirs: string[] = await fs.promises.readdir(basePath);
+
+            for (const dirName of hwmonDirs) {
+                const dirPath = `${basePath}/${dirName}`;
+                try {
+                    const files: string[] = await fs.promises.readdir(dirPath);
+                    const hasFanInput: boolean = files.some((f: string): boolean => /^fan\d+_input$/.test(f));
+                    const hasPwm: boolean = files.some((f: string): boolean => /^pwm\d+$/.test(f));
+
+                    if (hasFanInput && hasPwm) {
+                        console.log(`FanControlHwmon: Discovered hwmon device at ${dirPath}`);
+                        return dirPath;
+                    }
+                } catch (err: unknown) {
+                    // Skip inaccessible hwmon directories
+                }
+            }
+        } catch (err: unknown) {
+            console.error(`FanControlHwmon: getHwmonPath failed => ${err}`);
+        }
+
+        return undefined;
     }
 
     public async checkAvailable(): Promise<[boolean, boolean]> {
         this.hwmonPath = await this.getHwmonPath();
 
         if (this.hwmonPath) {
-            this.writeAvailable = await fs.promises
-                .access(this.fanControlPath)
-                .then((): boolean => true)
-                .catch((): boolean => false);
+            try {
+                const files: string[] = await fs.promises.readdir(this.hwmonPath);
+                this.writeAvailable = files.some((f: string): boolean => /^pwm\d+$/.test(f));
+            } catch {
+                this.writeAvailable = false;
+            }
         }
 
         const readAvailable: boolean = !!this.hwmonPath;

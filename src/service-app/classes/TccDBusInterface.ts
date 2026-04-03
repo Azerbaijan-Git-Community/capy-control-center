@@ -33,7 +33,7 @@ export class TccDBusData {
     public isX11: number = -1;
     public tuxedoWmiAvailable: boolean = false;
     public fanHwmonAvailable: boolean = false;
-    public tccdVersion: string = '';
+    public cccdVersion: string = '';
     public fanData: string = '';
     public webcamSwitchAvailable: boolean = false;
     public webcamSwitchStatus: boolean = false;
@@ -81,7 +81,7 @@ export class TccDBusInterface extends dbus.interface.Interface {
         private data: TccDBusData,
         options: TccDBusOptions = {},
     ) {
-        super('com.tuxedocomputers.tccd');
+        super('com.capycontrolcenter.cccd');
 
         this.interfaceOptions = options;
         if (this.interfaceOptions.triggerStateCheck === undefined) {
@@ -131,8 +131,8 @@ export class TccDBusInterface extends dbus.interface.Interface {
     }
 
     // biome-ignore lint: function is never read because of dbus
-    private TccdVersion(): string {
-        return this.data.tccdVersion;
+    private CccdVersion(): string {
+        return this.data.cccdVersion;
     }
 
     // biome-ignore lint: function is never read because of dbus
